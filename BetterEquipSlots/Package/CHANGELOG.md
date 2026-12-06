@@ -7,6 +7,14 @@
 </thead>
 <tbody>
   <tr>
+    <td>1.1.3</td>
+    <td>
+    <ul>
+      <li>Worn utility items (belts and the like) stay on when a character loads, and show on it in the start menu.</li>
+    </ul>
+    </td>
+  </tr>
+  <tr>
     <td>1.1.2</td>
     <td>
     <ul>

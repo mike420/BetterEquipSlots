@@ -168,13 +168,60 @@ internal static class MultiUtility
 		Scratch.Clear();
 	}
 
+	// An extra is worn beside the game's own utility item, so there is none without it: with no utility item of the game's
+	// (as while a character loads), an item marked worn is not yet on, and the game is left to put it on as its own
 	[HarmonyPatch(typeof(Humanoid), "IsItemEquiped")]
 	[HarmonyPostfix]
 	private static void ExtraIsWorn(Humanoid __instance, ItemDrop.ItemData item, ref bool __result)
 	{
-		if (!__result && item != null && item.m_equipped && __instance is Player && Enabled && item != __instance.m_utilityItem && IsUtility(item))
+		if (!__result && item != null && item.m_equipped && __instance is Player && Enabled && __instance.m_utilityItem != null && item != __instance.m_utilityItem && IsUtility(item))
 		{
 			__result = true;
+		}
+	}
+
+	// Loading a character: the game puts on each item saved as worn, and one it can't put on is marked not worn. It knows one
+	// utility item, so it put on the first saved one and turned the rest down; they are put back on beside it here, as many
+	// as are allowed. (Before, even the first was turned down, so a character loaded with no utility item on: in the start
+	// menu it showed none.)
+	[HarmonyPatch(typeof(Player), "EquipInventoryItems")]
+	[HarmonyPrefix]
+	private static void SavedUtilities(Player __instance, out List<ItemDrop.ItemData> __state)
+	{
+		__state = null;
+		if (!Enabled || __instance.m_inventory == null)
+		{
+			return;
+		}
+		foreach (ItemDrop.ItemData item in __instance.m_inventory.GetEquippedItems())
+		{
+			if (IsUtility(item))
+			{
+				(__state ??= new List<ItemDrop.ItemData>()).Add(item);
+			}
+		}
+	}
+
+	[HarmonyPatch(typeof(Player), "EquipInventoryItems")]
+	[HarmonyPostfix]
+	private static void PutBackExtras(Player __instance, List<ItemDrop.ItemData> __state)
+	{
+		if (__state == null || !Enabled)
+		{
+			return;
+		}
+		bool changed = false;
+		foreach (ItemDrop.ItemData item in __state)
+		{
+			if (!item.m_equipped && item != __instance.m_utilityItem && __instance.m_inventory.ContainsItem(item) && HasRoomFor(__instance, item))
+			{
+				item.m_equipped = true;
+				changed = true;
+			}
+		}
+		if (changed)
+		{
+			__instance.SetupEquipment();
 		}
 	}
 
@@ -274,6 +321,64 @@ internal static class MultiUtility
 			}
 		}
 		Scratch.Clear();
+	}
+
+	// Taking everything off (all items, or what's dropped on death): the extras go too, so none takes the game's place
+	private static int s_takingAllOff;
+
+	[HarmonyPatch(typeof(Humanoid), "UnequipAllItems")]
+	[HarmonyPrefix]
+	private static void TakingAllOff()
+	{
+		s_takingAllOff++;
+	}
+
+	[HarmonyPatch(typeof(Humanoid), "UnequipAllItems")]
+	[HarmonyFinalizer]
+	private static void TookAllOff()
+	{
+		s_takingAllOff--;
+	}
+
+	[HarmonyPatch(typeof(Player), "UnequipDeathDropItems")]
+	[HarmonyPrefix]
+	private static void TakingDeathDropsOff()
+	{
+		s_takingAllOff++;
+	}
+
+	[HarmonyPatch(typeof(Player), "UnequipDeathDropItems")]
+	[HarmonyFinalizer]
+	private static void TookDeathDropsOff()
+	{
+		s_takingAllOff--;
+	}
+
+	// The game's own utility item taken off with others still worn: the first of them becomes the game's, so the extras are
+	// still worn beside one (and it is the one drawn)
+	[HarmonyPatch(typeof(Humanoid), "UnequipItem")]
+	[HarmonyPrefix]
+	private static void WasGamesUtility(Humanoid __instance, ItemDrop.ItemData item, out bool __state)
+	{
+		__state = item != null && item == __instance.m_utilityItem;
+	}
+
+	[HarmonyPatch(typeof(Humanoid), "UnequipItem")]
+	[HarmonyPostfix]
+	private static void PromoteExtra(Humanoid __instance, bool __state)
+	{
+		if (!__state || s_takingAllOff > 0 || !Enabled || !(__instance is Player) || __instance.m_utilityItem != null)
+		{
+			return;
+		}
+		Extras(__instance, Scratch);
+		ItemDrop.ItemData next = Scratch.Count > 0 ? Scratch[0] : null;
+		Scratch.Clear();
+		if (next != null)
+		{
+			__instance.m_utilityItem = next;
+			__instance.SetupEquipment();
+		}
 	}
 
 	[HarmonyPatch(typeof(Humanoid), "UnequipAllItems")]
