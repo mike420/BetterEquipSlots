@@ -131,4 +131,4 @@ If you downloaded from Nexus, install manually.
 
 [size=5][b]Comments/Suggestions/Help[/b][/size]
 
-[url=https://discord.gg/mnr36G6J4x]Discord[/url]
+[url=https://discord.gg/mnr36G6J4x] [img]https://imgup.uk/i/IYW1fBeN.png[/img][/url]

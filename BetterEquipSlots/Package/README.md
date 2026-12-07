@@ -120,4 +120,4 @@ If you downloaded from Nexus, install manually.
 <br>
 
   
-## 💬 Comments/Suggestions/Help: <a href="https://discord.gg/mnr36G6J4x">Discord</a>.
+## 💬 Comments/Suggestions/Help: <a href="https://discord.gg/mnr36G6J4x"> ![](https://imgup.uk/i/IYW1fBeN.png)</a>
