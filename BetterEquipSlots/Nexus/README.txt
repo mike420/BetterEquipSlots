@@ -120,7 +120,6 @@ If you downloaded from Nexus, install manually.
 [*][url=https://valheim.hexium.gg/mods/MagicMike/CorewoodFortified]Corewood Fortified[/url]
 [*][url=https://valheim.hexium.gg/mods/MagicMike/ChestPreview]Chest Preview[/url]
 [*][url=https://valheim.hexium.gg/mods/MagicMike/DestroyIt]Destroy It[/url]
-[*][url=https://valheim.hexium.gg/mods/MagicMike/EinherjarBodies]Einherjar Bodies[/url]
 [*][url=https://valheim.hexium.gg/mods/MagicMike/ExtraInventorySlots]Extra Inventory Slots[/url]
 [*][url=https://valheim.hexium.gg/mods/MagicMike/MyDirtyHoe]My Dirty Hoe[/url]
 [*][url=https://valheim.hexium.gg/mods/MagicMike/ValheimSkies]Valheim Skies[/url]
