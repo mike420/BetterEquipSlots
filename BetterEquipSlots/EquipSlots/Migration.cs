@@ -178,12 +178,16 @@ internal static class Migration
 		return $"{text} x{item.m_stack}";
 	}
 
+	// The grid's rows once the player has spawned. The game's own count ("invrows") is not applied to the inventory
+	// until then, so it is the floor; mods that add rows (ExtraInventorySlots) have already made the inventory taller,
+	// and those rows are part of the grid too
 	internal static int VisibleRows(Player player)
 	{
+		int height = ((Humanoid)player).m_inventory.m_height;
 		if (player.TryGetUniqueKeyValue("invrows", out var value) && int.TryParse(value, out var result))
 		{
-			return Mathf.Clamp(result, 1, 9);
+			return Mathf.Max(Mathf.Clamp(result, 1, 9), height);
 		}
-		return Mathf.Max(((Humanoid)player).m_inventory.m_height, 4);
+		return Mathf.Max(height, 4);
 	}
 }
