@@ -12,6 +12,7 @@
     <ul>
       <li>Settings panel (F7) is larger.</li>
       <li>The panel's own titles, hints and buttons follow the game language (9 languages).</li>
+      <li>Fixed: with ExtraInventorySlots, items in its extra rows being moved up into the first rows on load.</li>
     </ul>
     </td>
   </tr>
