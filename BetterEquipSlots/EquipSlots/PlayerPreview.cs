@@ -16,9 +16,6 @@ internal static class PlayerPreview
 
 	private const float DragDegreesPerPixel = 0.5f;
 
-	// Behind an Einherjar Bodies body, which leaves the texture's alpha as it finds it
-	private static readonly Color SolidBackground = new Color(0.11f, 0.1f, 0.09f, 1f);
-
 	private static GameObject s_holder;
 
 	private static Transform s_model;
@@ -69,8 +66,6 @@ internal static class PlayerPreview
 
 	private static VisEquipment s_vis;
 
-	private static VisEquipment s_source;
-
 	private static Camera s_camera;
 
 	private static RenderTexture s_texture;
@@ -107,11 +102,8 @@ internal static class PlayerPreview
 				ResetView();
 			}
 			EnsureTexture();
-			s_source = ((Humanoid)player).m_visEquipment;
 			((Humanoid)player).SetupVisEquipment(s_vis, false);
-			EinherjarBodiesHost.ShowLookOf(s_vis, s_source);
 			CopyHoldPose(player);
-			s_camera.backgroundColor = (EinherjarBodiesHost.Drawn(s_model.gameObject) ? SolidBackground : Color.clear);
 			s_camera.enabled = true;
 			s_lastFrame = Time.frameCount;
 			return s_texture;
@@ -406,7 +398,6 @@ internal static class PlayerPreview
 		s_model = null;
 		s_animator = null;
 		s_vis = null;
-		s_source = null;
 		s_camera = null;
 	}
 }
