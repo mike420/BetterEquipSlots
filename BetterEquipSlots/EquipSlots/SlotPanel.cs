@@ -599,6 +599,8 @@ internal static class SlotPanel
 			Vector2 value = s_moving.Value;
 			s_moving = null;
 			ModConfig.PanelOffset.Value = new Vector2(Mathf.Round(value.x), Mathf.Round(value.y));
+			// The plugin turns SaveOnConfigSet off, so the new place has to be written to the file here
+			ModConfig.PanelOffset.ConfigFile.Save();
 		}
 	}
 

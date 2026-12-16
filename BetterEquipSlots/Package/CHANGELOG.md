@@ -7,6 +7,14 @@
 </thead>
 <tbody>
   <tr>
+    <td>1.1.6</td>
+    <td>
+    <ul>
+      <li>Fixed: the equipment panel not keeping its position after being dragged.</li>
+    </ul>
+    </td>
+  </tr>
+  <tr>
     <td>1.1.5</td>
     <td>
     <ul>
