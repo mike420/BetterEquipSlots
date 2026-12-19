@@ -7,6 +7,14 @@
 </thead>
 <tbody>
   <tr>
+    <td>1.1.7</td>
+    <td>
+    <ul>
+      <li>Max Utility Items can be set up to 10 (the default is still 5).</li>
+    </ul>
+    </td>
+  </tr>
+  <tr>
     <td>1.1.6</td>
     <td>
     <ul>

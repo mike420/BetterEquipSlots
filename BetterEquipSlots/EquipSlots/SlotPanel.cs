@@ -772,6 +772,10 @@ internal static class SlotPanel
 		float num3 = rectTransform.rect.width - 40f - crafting.rect.width;
 		float num4 = (num2 + num + num3) * 0.5f;
 		float num5 = ((BetterArcheryHost.QuiverActive || MultiUtility.Active) ? (8f + PadLeft + PadRight + s_cellSize) : 0f);
+		if (s_quiverWindow != null && s_quiverWindow.gameObject.activeSelf)
+		{
+			num5 = Mathf.Max(num5, s_quiverWindow.anchoredPosition.x + s_quiverWindow.sizeDelta.x - width);
+		}
 		return Mathf.Max(num + 8f, num4 - (width + num5) * 0.5f - num2);
 	}
 
@@ -1252,8 +1256,11 @@ internal static class SlotPanel
 		y = Section(count, SlotKind.Quick, "$cdev_es_quick", y);
 		y = Section(count, SlotKind.Food, Texts.Food, y);
 		int num3 = CountCells(count, IsExtraBeltCell);
-		float top = ((num3 > 0) ? (SideWindowHeight(num3) + 8f) : 0f);
-		SideWindow(s_quiverWindow, count, num, onLeft: false, top, "$cdev_es_quiver", IsQuiverCell);
+		// The quiver window goes under the utility window, or beside it when it is too tall for that
+		bool beside = num3 > 5;
+		float top = ((num3 > 0 && !beside) ? (SideWindowHeight(num3) + 8f) : 0f);
+		float left = num + (beside ? (8f + PadLeft + PadRight + s_cellSize) : 0f);
+		SideWindow(s_quiverWindow, count, left, onLeft: false, top, "$cdev_es_quiver", IsQuiverCell);
 		SideWindow(s_utilityWindow, count, num, onLeft: false, 0f, "$cdev_es_utility", IsExtraBeltCell);
 		y = Section(count, SlotKind.Stash, "$cdev_es_stash", y);
 		float num4 = y - (s_space - s_cellSize) + PadBottom;

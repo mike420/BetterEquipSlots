@@ -20,7 +20,12 @@ internal static class SlotLayout
 
 	internal const int QuiverCount = 3;
 
-	internal const int ExtraBelts = 4;
+	internal const int ExtraBelts = 9;
+
+	// Of those, the ones beside the other equipment cells; the rest are in the "did not fit" rows
+	private const int FirstExtraBelts = 4;
+
+	private const int MoreBeltsRow = 30;
 
 	internal const int LookCount = 4;
 
@@ -70,7 +75,7 @@ internal static class SlotLayout
 		Add(SlotKind.Earring, 0, 1, 21);
 		Add(SlotKind.Earring, 1, 2, 21);
 		Add(SlotKind.Ammo, 0, 3, 21);
-		for (int i = 1; i <= 4; i++)
+		for (int i = 1; i <= FirstExtraBelts; i++)
 		{
 			ExtraBelt.Add(Add(SlotKind.Belt, i, 3 + i, 21));
 		}
@@ -90,6 +95,10 @@ internal static class SlotLayout
 				if (l == 31 && m < 6)
 				{
 					Add(SlotKind.Food, m, m, l);
+				}
+				else if (l == MoreBeltsRow && m < ExtraBelts - FirstExtraBelts)
+				{
+					ExtraBelt.Add(Add(SlotKind.Belt, FirstExtraBelts + 1 + m, m, l));
 				}
 				else
 				{

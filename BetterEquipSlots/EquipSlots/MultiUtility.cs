@@ -14,8 +14,8 @@ internal static class MultiUtility
 {
 	internal const string OldGuid = "aedenthorn.EquipMultipleUtilityItems";
 
-	// The belt cells the panel has room for: the first and four more
-	private const int MostItems = 5;
+	// The belt cells there are: the first and the extra ones
+	internal const int MostItems = 1 + SlotLayout.ExtraBelts;
 
 	private static readonly List<ItemDrop.ItemData> Scratch = new List<ItemDrop.ItemData>();
 

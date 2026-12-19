@@ -141,7 +141,7 @@ internal static class MainConfig
 		repairAll = config.BindConfigInOrder("Durability", "Repair All At Once", defaultValue: true, "At a workbench the repair button repairs every item that can be repaired, not just one per press.", synced: false, sectionOrder: true, settingOrder: true);
 
 		multiUtility = config.BindConfigInOrder("Utility", "Multiple Utility Items", defaultValue: true, "Wear several utility items (belts and the like) at once, their stats and effects all counted. The panel shows a window with a cell for each next to the belt slot. Off: one utility item, as in the game, and no window.", synced: true, sectionOrder: true, settingOrder: true);
-		maxUtilityItems = config.BindConfigInOrder("Utility", "Max Utility Items", defaultValue: 5, "How many utility items can be worn at once with Multiple Utility Items on. Never two of the same kind.", synced: true, sectionOrder: true, settingOrder: true, acceptableValues: new AcceptableValueRange<int>(2, 5));
+		maxUtilityItems = config.BindConfigInOrder("Utility", "Max Utility Items", defaultValue: 5, "How many utility items can be worn at once with Multiple Utility Items on. Never two of the same kind.", synced: true, sectionOrder: true, settingOrder: true, acceptableValues: new AcceptableValueRange<int>(2, EquipSlots.MultiUtility.MostItems));
 
 		rings = config.BindConfigInOrder("Jewelry", "Rings", defaultValue: "", "Item prefab names worn in the ring slots, comma-separated.", synced: true, sectionOrder: true, settingOrder: true);
 		earrings = config.BindConfigInOrder("Jewelry", "Earrings", defaultValue: "", "Item prefab names worn in the earring slots, comma-separated.", synced: true, sectionOrder: true, settingOrder: true);

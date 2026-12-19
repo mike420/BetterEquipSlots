@@ -25,7 +25,7 @@ namespace BetterEquipSlots;
 public class BetterEquipSlotsPlugin : BaseUnityPlugin
 {
 	public const string PluginName = "BetterEquipSlots";
-	public const string PluginVersion = "1.1.6";
+	public const string PluginVersion = "1.1.7";
 	public const string PluginAuthor = "MagicMike";
 	internal const string PluginGUID = "MagicMike.BetterEquipSlots";
 	internal const string PluginCopy = "Copyright © MagicMike 2026";
