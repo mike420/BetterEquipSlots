@@ -20,6 +20,8 @@ namespace BetterEquipSlots;
 [BepInDependency("randyknapp.mods.epicloot", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("cdev.sleepingplayers", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("org.bepinex.plugins.jewelcrafting", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency("com.computer.accessories", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency("treextr.pathofvalheiman", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("nick008.extrafood", BepInDependency.DependencyFlags.SoftDependency)]
 [NetworkCompatibility(CompatibilityLevel.ClientMustHaveMod, VersionStrictness.Minor)]
 public class BetterEquipSlotsPlugin : BaseUnityPlugin
@@ -76,6 +78,8 @@ public class BetterEquipSlotsPlugin : BaseUnityPlugin
 		QuickStackStoreHost.Setup(harmony);
 		AzuAutoStoreHost.Setup(harmony);
 		JewelcraftingHost.Guard(harmony);
+		ComputerAccessoriesHost.Setup(harmony);
+		PathOfValheimanHost.Setup(harmony);
 		LocalCraftFromStorageHost.Setup(harmony);
 		BetterUiHost.Setup();
 		EpicLootHost.Setup();
@@ -149,6 +153,7 @@ public class BetterEquipSlotsPlugin : BaseUnityPlugin
 			AmmoRefill.Tick();
 			QuickRefill.Tick();
 			Durability.Tick();
+			PathOfValheimanHost.Tick();
 			EquipSync.Tick();
 			QuickBar.Tick();
 			PlayerPreview.Tick();

@@ -150,7 +150,7 @@ internal static class SlotInventory
 		SlotCell slotCell = null;
 		foreach (SlotCell item2 in SlotLayout.CellsOf(kind))
 		{
-			if (JewelcraftingHost.IsWornByIt(item) && item2.Ordinal > 0)
+			if ((JewelcraftingHost.IsWornByIt(item) && item2.Ordinal > 0) || !PathOfValheimanHost.Fits(item2, item))
 			{
 				continue;
 			}
@@ -184,7 +184,7 @@ internal static class SlotInventory
 			return false;
 		}
 		SlotKind slotKind = SlotLayout.HomeKind(item);
-		if (!slotCell.IsEquipment || slotCell.Kind != slotKind || !SlotLayout.IsOpen(slotCell))
+		if (!slotCell.IsEquipment || slotCell.Kind != slotKind || !SlotLayout.IsOpen(slotCell) || !PathOfValheimanHost.Fits(slotCell, item))
 		{
 			if (slotCell.Kind == SlotKind.Quiver)
 			{

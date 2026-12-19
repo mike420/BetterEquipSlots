@@ -38,7 +38,7 @@ internal static class Migration
 				{
 					foreach (SlotCell item3 in SlotLayout.CellsOf(slotKind))
 					{
-						if (!hashSet.Contains(item3.Pos))
+						if (!hashSet.Contains(item3.Pos) && SlotLayout.Accepts(item3, item2))
 						{
 							slotCell = item3;
 							break;

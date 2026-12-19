@@ -27,6 +27,8 @@ internal static class SlotLayout
 
 	private const int MoreBeltsRow = 30;
 
+	private const int MoreRingsRow = 29;
+
 	internal const int LookCount = 4;
 
 	internal static readonly List<SlotCell> All;
@@ -100,6 +102,11 @@ internal static class SlotLayout
 				{
 					ExtraBelt.Add(Add(SlotKind.Belt, FirstExtraBelts + 1 + m, m, l));
 				}
+				else if (l == MoreRingsRow && m < PathOfValheimanHost.MostRings - 2)
+				{
+					// Path of Valheiman's third ring on; its first two are added below
+					Add(SlotKind.Ring, PathOfValheimanHost.FirstRing + 2 + m, m, l);
+				}
 				else
 				{
 					Add(SlotKind.Stash, num++, m, l);
@@ -111,6 +118,19 @@ internal static class SlotLayout
 			Add(SlotKind.Look, n, 4 + n, 23);
 		}
 		Backpack = Add(SlotKind.Backpack, 0, 6, 22);
+		// Path of Valheiman's first two rings, added last for the same reason
+		Add(SlotKind.Ring, PathOfValheimanHost.FirstRing, 7, 22);
+		Add(SlotKind.Ring, PathOfValheimanHost.FirstRing + 1, 3, 23);
+		// Its others were added before them; the cells are filled in this list's order
+		List<SlotCell> moreRings = Equipment.FindAll(IsMoreRing);
+		Equipment.RemoveAll(IsMoreRing);
+		Equipment.AddRange(moreRings);
+	}
+
+	// Path of Valheiman's rings past its first two: those its talents unlock
+	internal static bool IsMoreRing(SlotCell cell)
+	{
+		return cell.Kind == SlotKind.Ring && cell.Ordinal >= PathOfValheimanHost.FirstRing + 2;
 	}
 
 	private static SlotCell Add(SlotKind kind, int ordinal, int x, int y)
@@ -155,6 +175,10 @@ internal static class SlotLayout
 		if (cell.Kind == SlotKind.Food)
 		{
 			return cell.Ordinal < FoodBag.Slots;
+		}
+		if (PathOfValheimanHost.IsRingCell(cell))
+		{
+			return PathOfValheimanHost.Active && cell.Ordinal < PathOfValheimanHost.FirstRing + PathOfValheimanHost.OpenRings;
 		}
 		return true;
 	}
@@ -213,6 +237,10 @@ internal static class SlotLayout
 		if (BackpackHost.IsBackpack(item))
 		{
 			return SlotKind.Backpack;
+		}
+		if (PathOfValheimanHost.IsRing(item))
+		{
+			return SlotKind.Ring;
 		}
 		SlotKind jewelcrafting = JewelcraftingHost.KindOf(item);
 		if (jewelcrafting != SlotKind.None)
@@ -284,7 +312,7 @@ internal static class SlotLayout
 				{
 					return false;
 				}
-				return IsOpen(cell);
+				return IsOpen(cell) && PathOfValheimanHost.Fits(cell, item);
 			}
 			return false;
 		}

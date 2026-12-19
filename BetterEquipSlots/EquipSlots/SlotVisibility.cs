@@ -111,7 +111,7 @@ internal static class SlotVisibility
 		// Jewelcrafting alone: one finger and one neck slot
 		if (JewelcraftingHost.Active && !Jewelry.AnyKnown)
 		{
-			return kind == SlotKind.Earring || (kind == SlotKind.Ring && ordinal > 0);
+			return kind == SlotKind.Earring || (kind == SlotKind.Ring && ordinal > 0 && ordinal < PathOfValheimanHost.FirstRing);
 		}
 		return false;
 	}

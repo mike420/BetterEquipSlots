@@ -81,6 +81,11 @@ internal static class Jewelry
 		{
 			return SlotKind.None;
 		}
+		// Before the checks below: they are utility items
+		if (PathOfValheimanHost.IsRing(item))
+		{
+			return SlotKind.Ring;
+		}
 		if (Cache.TryGetValue(item.m_shared, out var value))
 		{
 			return value;

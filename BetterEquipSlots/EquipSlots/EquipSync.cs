@@ -409,6 +409,8 @@ internal static class EquipSync
 			{
 				if (item2.m_equipped && Jewelry.IsJewelry(item2) && !SlotInventory.InOwnCell(item2))
 				{
+					// Not just unmarked: its effects end, and mods that count worn items hear of it
+					player.UnequipItem(item2, triggerEquipEffects: false);
 					item2.m_equipped = false;
 					flag = true;
 				}

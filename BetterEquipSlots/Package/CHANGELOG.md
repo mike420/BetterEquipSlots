@@ -10,6 +10,8 @@
     <td>1.1.7</td>
     <td>
     <ul>
+      <li>Works with Computer Accessories: its necklaces, rings and earrings are worn in the Amulet, Ring and Earring slots, without AzuExtendedPlayerInventory.</li>
+      <li>Works with Path of Valheiman: when its own equipment panel is switched off, its rings get Ring slots of their own (two, up to six as its talents unlock them), so they can be worn together with other rings.</li>
       <li>Max Utility Items can be set up to 10 (the default is still 5).</li>
     </ul>
     </td>

@@ -11,12 +11,17 @@ internal static class HumanoidPatches
 
 	[HarmonyPatch(typeof(Humanoid), "EquipItem")]
 	[HarmonyPrefix]
-	private static bool EquipItemPrefix(Humanoid __instance, ItemDrop.ItemData item, bool triggerEquipEffects, ref bool __result)
+	private static bool EquipItemPrefix(Humanoid __instance, ItemDrop.ItemData item, bool triggerEquipEffects, ref bool __result, bool __runOriginal)
 	{
 		EquipSync.EquipDepth++;
 		if (!Plugin.Active || item == null || !(__instance is Player player) || !Jewelry.IsJewelry(item))
 		{
 			return true;
+		}
+		// Path of Valheiman turned it down (its rings can have requirements)
+		if (!__runOriginal && PathOfValheimanHost.IsRing(item))
+		{
+			return false;
 		}
 		__result = EquipJewelry(player, item, triggerEquipEffects);
 		return false;
@@ -85,7 +90,13 @@ internal static class HumanoidPatches
 		{
 			return true;
 		}
-		if (item.m_equipped)
+		// Path of Valheiman's ring put on as a utility item, before it had a Ring cell
+		bool wasUtility = ((Humanoid)player).m_utilityItem == item;
+		if (wasUtility)
+		{
+			((Humanoid)player).m_utilityItem = null;
+		}
+		if (item.m_equipped || wasUtility)
 		{
 			item.m_equipped = false;
 			((Humanoid)player).SetupEquipment();

@@ -139,6 +139,8 @@ internal static class SlotPanel
 
 	private static RectTransform s_utilityWindow;
 
+	private static RectTransform s_ringWindow;
+
 	private static RawImage s_preview;
 
 	private static readonly Dictionary<InventoryElement, TMP_Text> SlotNames = new Dictionary<InventoryElement, TMP_Text>();
@@ -342,6 +344,8 @@ internal static class SlotPanel
 		s_quiverWindow.gameObject.SetActive(value: false);
 		s_utilityWindow = NewWindow("UtilityBkg", art);
 		s_utilityWindow.gameObject.SetActive(value: false);
+		s_ringWindow = NewWindow("RingBkg", art);
+		s_ringWindow.gameObject.SetActive(value: false);
 		GameObject gameObject2 = new GameObject("CharacterBacking", typeof(RectTransform));
 		gameObject2.transform.SetParent(s_root, worldPositionStays: false);
 		s_backing = gameObject2.AddComponent<Image>();
@@ -772,9 +776,12 @@ internal static class SlotPanel
 		float num3 = rectTransform.rect.width - 40f - crafting.rect.width;
 		float num4 = (num2 + num + num3) * 0.5f;
 		float num5 = ((BetterArcheryHost.QuiverActive || MultiUtility.Active) ? (8f + PadLeft + PadRight + s_cellSize) : 0f);
-		if (s_quiverWindow != null && s_quiverWindow.gameObject.activeSelf)
+		foreach (RectTransform window in new[] { s_quiverWindow, s_utilityWindow, s_ringWindow })
 		{
-			num5 = Mathf.Max(num5, s_quiverWindow.anchoredPosition.x + s_quiverWindow.sizeDelta.x - width);
+			if (window != null && window.gameObject.activeSelf)
+			{
+				num5 = Mathf.Max(num5, window.anchoredPosition.x + window.sizeDelta.x - width);
+			}
 		}
 		return Mathf.Max(num + 8f, num4 - (width + num5) * 0.5f - num2);
 	}
@@ -1092,6 +1099,13 @@ internal static class SlotPanel
 				Wanted.Add(item2);
 			}
 		}
+		foreach (SlotCell ring in SlotLayout.Equipment)
+		{
+			if (SlotLayout.IsMoreRing(ring) && (SlotLayout.IsOpen(ring) || SlotInventory.ItemIn(inventory, ring) != null) && !SlotVisibility.IsHidden(ring.Kind, ring.Ordinal, inventory))
+			{
+				Wanted.Add(ring);
+			}
+		}
 		foreach (SlotCell item3 in SlotLayout.Stash)
 		{
 			if (SlotInventory.ItemIn(inventory, item3) != null)
@@ -1107,6 +1121,9 @@ internal static class SlotPanel
 		bool backpack = BackpackHost.Active || SlotInventory.ItemIn(inventory, SlotLayout.Backpack) != null;
 		(SlotKind, int)[] array = (flag ? LeftWithJewelry : LeftPlain);
 		(SlotKind, int)[] array2 = (flag ? (backpack ? RightWithJewelryAndBackpack : RightWithJewelry) : (backpack ? RightPlainWithBackpack : RightPlain));
+		// Path of Valheiman's two, one under each column; shown while they hold a ring even if its panel was switched on since
+		array = WithRing(array, PathOfValheimanHost.FirstRing, inventory);
+		array2 = WithRing(array2, PathOfValheimanHost.FirstRing + 1, inventory);
 		array = SlotVisibility.Filter(array, inventory);
 		array2 = SlotVisibility.Filter(array2, inventory);
 		s_sheetRows = Mathf.Max(1, Mathf.Max(array.Length, array2.Length));
@@ -1143,11 +1160,21 @@ internal static class SlotPanel
 		}
 	}
 
+	private static (SlotKind, int)[] WithRing((SlotKind, int)[] column, int ordinal, Inventory inventory)
+	{
+		SlotCell cell = Find(SlotLayout.Equipment, SlotKind.Ring, ordinal);
+		if (!SlotLayout.IsOpen(cell) && SlotInventory.ItemIn(inventory, cell) == null)
+		{
+			return column;
+		}
+		return new List<(SlotKind, int)>(column) { (SlotKind.Ring, ordinal) }.ToArray();
+	}
+
 	private static bool HoldsJewelry(Inventory inventory)
 	{
 		foreach (SlotCell item in SlotLayout.Equipment)
 		{
-			if (SlotLayout.IsJewelryKind(item.Kind) && SlotInventory.ItemIn(inventory, item) != null)
+			if (SlotLayout.IsJewelryKind(item.Kind) && !PathOfValheimanHost.IsRingCell(item) && SlotInventory.ItemIn(inventory, item) != null)
 			{
 				return true;
 			}
@@ -1256,12 +1283,15 @@ internal static class SlotPanel
 		y = Section(count, SlotKind.Quick, "$cdev_es_quick", y);
 		y = Section(count, SlotKind.Food, Texts.Food, y);
 		int num3 = CountCells(count, IsExtraBeltCell);
-		// The quiver window goes under the utility window, or beside it when it is too tall for that
+		// The quiver and ring windows go under the utility window, or beside it when it is too tall for that
 		bool beside = num3 > 5;
 		float top = ((num3 > 0 && !beside) ? (SideWindowHeight(num3) + 8f) : 0f);
 		float left = num + (beside ? (8f + PadLeft + PadRight + s_cellSize) : 0f);
 		SideWindow(s_quiverWindow, count, left, onLeft: false, top, "$cdev_es_quiver", IsQuiverCell);
 		SideWindow(s_utilityWindow, count, num, onLeft: false, 0f, "$cdev_es_utility", IsExtraBeltCell);
+		// Under the other two; in the order the cells are in
+		int quivers = CountCells(count, IsQuiverCell);
+		SideWindow(s_ringWindow, count, left, onLeft: false, top + ((quivers > 0) ? (SideWindowHeight(quivers) + 8f) : 0f), "$cdev_es_slot_ring", SlotLayout.IsMoreRing, RingRows);
 		y = Section(count, SlotKind.Stash, "$cdev_es_stash", y);
 		float num4 = y - (s_space - s_cellSize) + PadBottom;
 		if (s_bkg != null)
@@ -1349,7 +1379,7 @@ internal static class SlotPanel
 		return false;
 	}
 
-	private static void SideWindow(RectTransform window, int start, float panelWidth, bool onLeft, float top, string key, Predicate<SlotCell> belongs)
+	private static void SideWindow(RectTransform window, int start, float panelWidth, bool onLeft, float top, string key, Predicate<SlotCell> belongs, int mostRows = int.MaxValue)
 	{
 		int num = CountCells(start, belongs);
 		if (window == null || num == 0)
@@ -1361,16 +1391,17 @@ internal static class SlotPanel
 			return;
 		}
 		float sideTitleTop = SideTitleTop;
-		float num2 = PadLeft + PadRight + s_cellSize;
+		int rows = SideWindowRows(num, mostRows);
+		float num2 = PadLeft + PadRight + s_cellSize + (float)((num - 1) / rows) * s_space;
 		float num3 = (onLeft ? (0f - (8f + num2)) : (panelWidth + 8f));
-		float y = SideWindowHeight(num);
+		float y = SideWindowHeight(num, mostRows);
 		window.gameObject.SetActive(value: true);
 		window.anchoredPosition = new Vector2(num3, 0f - top);
 		window.sizeDelta = new Vector2(num2, y);
 		AddWindowTitle(window, key, sideTitleTop);
 		for (int i = 0; i < num; i++)
 		{
-			CellPositions.Add(new Vector2(num3 + PadLeft, top + sideTitleTop + 30f + (float)i * s_space));
+			CellPositions.Add(new Vector2(num3 + PadLeft + (float)(i / rows) * s_space, top + sideTitleTop + 30f + (float)(i % rows) * s_space));
 		}
 	}
 
@@ -1387,9 +1418,17 @@ internal static class SlotPanel
 		return num;
 	}
 
-	private static float SideWindowHeight(int count)
+	private const int RingRows = 2;
+
+	// One column, or two when there are more than the most rows
+	private static int SideWindowRows(int count, int mostRows)
 	{
-		return SideTitleTop + PadBottom + 30f + (float)count * s_space - (s_space - s_cellSize);
+		return (count > mostRows) ? ((count + 1) / 2) : count;
+	}
+
+	private static float SideWindowHeight(int count, int mostRows = int.MaxValue)
+	{
+		return SideTitleTop + PadBottom + 30f + (float)SideWindowRows(count, mostRows) * s_space - (s_space - s_cellSize);
 	}
 
 	private static void AddWindowTitle(RectTransform window, string key, float top)
